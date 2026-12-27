@@ -1,0 +1,4 @@
+task,executor,mode,skill,total_time,first_pass,edits,reruns_to_fix,tool,quota
+matches_status,Codex,AI reference only,D,N/A,4/4,0,0,ChatGPT,N/A
+matches_priority,Codex,AI,D,N/A,4/4,0,0,ChatGPT,N/A
+matches_status,student,no-AI,N/A,not measured,not submitted,N/A,N/A,none,N/A

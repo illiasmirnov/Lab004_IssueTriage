@@ -1,0 +1,34 @@
+{
+  "category": [
+    20,
+    20,
+    1.0
+  ],
+  "priority": [
+    13,
+    20,
+    0.65
+  ],
+  "pair": [
+    13,
+    20,
+    0.65
+  ],
+  "hit_at_2": [
+    20,
+    20,
+    1.0
+  ],
+  "fallback": [
+    20,
+    20,
+    1.0
+  ],
+  "provider_calls": 0,
+  "valid_rate": "N/A",
+  "latency_ms": {
+    "n": 20,
+    "median": 0.10985,
+    "maximum": 3.3854
+  }
+}

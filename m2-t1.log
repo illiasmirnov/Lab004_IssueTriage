@@ -1,0 +1,27 @@
+..F.......................................                               [100%]
+=================================== FAILURES ===================================
+_________________________________ test_atomic __________________________________
+
+client = <starlette.testclient.TestClient object at 0x7f77783e57f0>
+issue = {'id': 1, 'title': 'Save button', 'description': '', 'created_at': '2026-12-26T19:57:08.329610+00:00', ...}
+
+    def test_atomic(client, issue):
+        path = "/issues/1"
+        assert client.patch(path, json={"assignee_id": 1}).status_code == 200
+        before = client.get(path).json()
+        assert (before["priority"], before["assignee_id"]) == ("medium", 1)
+        response = client.patch(path, json={"priority": "high", "assignee_id": 999})
+        after = client.get(path).json()
+        assert response.status_code == 422
+>       assert after == before
+E       AssertionError: assert {'id': 1, 'ti...0+00:00', ...} == {'id': 1, 'ti...0+00:00', ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'priority': 'high'} != {'priority': 'medium'}
+E         Use -v to get more diff
+
+tests/test_extra.py:10: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_extra.py::test_atomic - AssertionError: assert {'id': 1, 't...
+1 failed, 41 passed, 1 warning in 2.16s

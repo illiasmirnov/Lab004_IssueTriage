@@ -1,0 +1,22 @@
+....................F......                                              [100%]
+=================================== FAILURES ===================================
+___________________________________ test_T10 ___________________________________
+
+client = <starlette.testclient.TestClient object at 0x7f6e95973b60>
+issue = {'id': 1, 'title': 'Save button', 'description': '', 'created_at': '2026-12-26T19:56:41.913009+00:00', ...}
+
+    def test_T10(client, issue):
+        path = "/issues/1/status"
+        assert client.patch(path, json={"status": "CLOSED"}).status_code == 200
+        code = client.patch(path, json={"status": "OPEN"}).status_code
+        after = client.get("/issues/1").json()["status"]
+>       assert (code, after) == (409, "CLOSED")
+E       AssertionError: assert (200, 'OPEN') == (409, 'CLOSED')
+E         
+E         At index 0 diff: 200 != 409
+E         Use -v to get more diff
+
+tests/test_issues.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_issues.py::test_T10 - AssertionError: assert (200, 'OPEN') ...
+1 failed, 26 passed, 1 warning in 1.19s

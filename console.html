@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Mini Issue Tracker • API</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 5vh auto;
+      padding: 0 20px;
+      max-width: 1100px;
+      background: #100e0d;
+      color: #ffede1;
+      font: 16px/1.55 system-ui;
+    }
+    h1 {
+      font-size: clamp(27px, 4vw, 48px);
+      margin: 5px 0 30px;
+    }
+    small,
+    a {
+      color: #ffd06a;
+      letter-spacing: 1px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+    section {
+      min-width: 0;
+      border-radius: 16px;
+      background: #201c19;
+      padding: 25px;
+      border: 1px solid #45362e;
+    }
+    label {
+      display: block;
+      margin: 0 0 15px;
+      color: #efba81;
+    }
+    select,
+    input,
+    textarea,
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid #604333;
+      color: white;
+      background: #13100e;
+    }
+    textarea,
+    pre {
+      font: 15px/1.6 monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    button {
+      background: #ff8c43;
+      color: #1b0d04;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #ffbf61;
+    }
+    strong {
+      color: #ffc557;
+    }
+    .bad {
+      color: #ff7065;
+    }
+    pre {
+      max-height: 55vh;
+      overflow: auto;
+    }
+    @media (max-width: 750px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <small>MINI ISSUE TRACKER　 /　 REST API</small>
+  <h1>Консоль запитів</h1>
+  <main>
+    <section>
+      <label>Операція<select id="op"></select></label>
+      <label id="idbox"
+        >Номер заявки<input id="num" type="number" min="1" value="1"
+      /></label>
+      <label id="querybox"
+        >Фільтри<input id="filters" placeholder="status=OPEN&priority=high"
+      /></label>
+      <label id="bodybox"
+        >Тіло запиту · JSON<textarea rows="7" id="payload"></textarea>
+      </label>
+      <button id="send">Виконати запит</button>
+    </section>
+    <section>
+      <strong id="status" aria-live="polite">Виберіть операцію</strong>
+      <pre id="result">
+Почніть зі створення заявки. Підставте отриманий id для перегляду, зміни стану або додавання коментаря.</pre
+      >
+    </section>
+  </main>
+  <p>
+    <a href="/docs">Swagger UI</a>　<a href="/openapi.json">OpenAPI JSON</a>
+  </p>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const examples = {
+      "POST /issues": {
+        title: "Помилка форми",
+        description: "Кнопка зміщується на один піксель. Усі дії працюють.",
+      },
+      "PATCH /issues/{id}": { priority: "high", assignee_id: 1 },
+      "PATCH /issues/{id}/status": { status: "IN_PROGRESS" },
+      "POST /issues/{id}/comments": { author_id: 2, text: "Перевірено" },
+    };
+    const op = el("op");
+    function show() {
+      const data = examples[op.value];
+      el("payload").value = data ? JSON.stringify(data, null, 2) : "";
+      el("bodybox").style.display = data ? "block" : "none";
+      el("idbox").style.display = op.value.includes("{id}") ? "block" : "none";
+      el("querybox").style.display =
+        op.value === "GET /issues" ? "block" : "none";
+    }
+    op.onchange = show;
+    fetch("/openapi.json")
+      .then((r) => r.json())
+      .then((spec) => {
+        for (const [path, methods] of Object.entries(spec.paths))
+          for (const m of Object.keys(methods))
+            op.add(new Option(m.toUpperCase() + " " + path));
+        op.value = "POST /issues";
+        show();
+      });
+    el("send").onclick = async () => {
+      const [method, pattern] = op.value.split(" ");
+      const path =
+        pattern.replace("{id}", String(Number(el("num").value))) +
+        (op.value === "GET /issues" ? "?" + el("filters").value : "");
+      try {
+        const res = await fetch(path, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: examples[op.value] ? el("payload").value : undefined,
+        });
+        el("status").textContent = res.status + "   " + method + " " + path;
+        el("status").className = res.ok ? "" : "bad";
+        const data = await res.json();
+        el("result").textContent = JSON.stringify(data, null, 2);
+        if (res.ok && op.value === "POST /issues") el("num").value = data.id;
+      } catch (e) {
+        el("result").textContent = String(e);
+      }
+    };
+  </script>
+</html>

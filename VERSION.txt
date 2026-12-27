@@ -1,0 +1,16 @@
+Lab004_IssueTriage  /  lab04-triage
+lab01-spec 3a29881f0663669b33057e918c9f4ea2b1438da7
+lab02-ai-draft 2794fc6bb5d2cf6019944727b2e944bd118c3412
+lab02-implemented d1c45362a8729b5f2e3179fa65bb820f8e4cb94f
+lab02-skill-v0 f524a7a73c9b4b575c0232b5ea5b7dc1539aa426
+lab03-verified 2c96718d6993441cda702668955b4548574d076c
+lab04-triage 220f0f1fce28c944e5cde3e61f6f4e18a6945c71
+lr3-tests 167c1486c0039abdf61db40ede30524a513d2a73
+lr4-first-run 3c28da56a6c9389e3ffb21957536f23f59dc8258
+lr4-rules 44b3e0fdcb6ea1ac9005d8cbe8e0178997721f06
+
+Для відновлення історії з каталогу розпакованої роботи у НОВИЙ каталог:
+ git clone -b lab04-triage history.bundle ../review-4
+ git -C ../review-4 log --oneline --decorate
+
+Знімок коду готовий до запуску без Git. Подальші версії не включено.

@@ -1,0 +1,10 @@
+--- a/app/services.py
++++ b/app/services.py
+@@ -24,6 +24,7 @@
+ def create(db, body):
+     ensure_user(db, body.assignee_id)
+     issue = Issue(**body.model_dump())
++    issue.title = issue.title.replace("'", "''")
+     db.add(issue)
+     db.flush()
+     return issue

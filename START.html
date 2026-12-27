@@ -1,0 +1,404 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini Issue Tracker</title><style>
+ body{font:16px/1.58 system-ui;margin:auto;background:#fff8ef;color:#271e1a}header{padding:30px 6%;background:#161314;color:#ffb96a;border-bottom:4px solid #b32520}header h1{color:white;margin:6px 0 20px}nav{display:flex;flex-wrap:wrap;gap:10px}nav a{color:#ffcf76;background:#302422;text-decoration:none;padding:7px 13px;border-radius:6px}nav a:hover{background:#8a2d16;color:white}section{background:white;padding:24px 4%;border-radius:12px;margin:20px auto;max-width:1060px;overflow:auto}h1,h2{line-height:1.25}h2{color:#932919}a{color:#a63408}td,th{padding:9px;border:1px solid #ddcbbf;text-align:left;vertical-align:top;overflow-wrap:anywhere;min-width:86px}th{background:#311d18;color:#ffce8a}table{border-collapse:collapse;font-size:14px}pre{padding:16px;background:#251c19;color:#ffdb9d;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}small{letter-spacing:2px}@media print{nav{display:none}section{overflow:visible;break-before:page}}</style><header id="top"><small>ШІуПІ　 /　 MINI ISSUE TRACKER</small><h1>Lab004 · IssueTriage</h1><nav><a href="#part0">Запуск</a><a href="#part1">Звіт</a><a href="#part2">Вимоги</a><a href="#part3">Архітектура</a><a href="#part4">Контракт API</a><a href="#part5">Журнал AI</a><a href="#part6">Покриття</a><a href="http://127.0.0.1:8000/">Консоль після запуску</a></nav></header><section id="part0"><h1 id="lab004--issue-triage">Lab004 · Issue Triage</h1>
+<p>Локальний Mini Issue Tracker. Один репозиторій, послідовні версії. Розпакуйте ZIP перед запуском. Python 3.12.16, залежності зафіксовані з окремого середовища. Перший запуск інсталяції потребує PyPI. На Windows 11 у cmd в корені цієї роботи:</p>
+<pre><code>py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements-lock.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</code></pre>
+<p>Для Linux або macOS перші дві команди замініть на python3.12 -m venv .venv та source .venv/bin/activate. PowerShell може викликати .venv\Scripts\python.exe без активації. Зупинка Ctrl+C.</p>
+<p>Відкрийте <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a> у браузері. Консоль працює без зовнішніх ресурсів. Виберіть POST /issues, натисніть «Виконати запит». Приклад тіла — {"title":"Save button"}. Очікуйте 201 та id, який автоматично підставиться в наступні запити. Призначте виконавця через PATCH, оберіть PATCH /issues/{id}/status, перевірте GET /issues. Додайте коментар і прочитайте його. Для комбінованого фільтра введіть status=IN_PROGRESS&amp;priority=high. Перезапуск з тієї самої папки зберігає tracker.db. Swagger UI за /docs може вимагати інтернет для ресурсів. Схема доступна за /openapi.json.</p>
+<p>Тести після активації середовища в окремому терміналі:</p>
+<pre><code>python scripts/check_spec.py
+python -m pytest -q
+python -m ruff check app tests --select E4,E7,E9,F,I</code></pre>
+<p>Тести не використовують робочу БД. Лише навчальні дані. Автор коментаря є записом довідника, перевірки особи немає. Не публікуйте сервіс у мережі. Відтворення історії з history.bundle описано у VERSION.txt. Документація у docs/, результати у reports/.</p>
+<h2 id="відтворення-лр3">Відтворення ЛР3</h2>
+<p>Прочитайте docs/lab-03.md. Для звичайної перевірки запустіть T1 на чистій копії. Команда python -m scripts.probe покаже контрольні значення на окремій БД.</p>
+<pre><code>python -m pytest --cov=app --cov-branch --cov-report=term-missing
+python -m bandit -r app</code></pre>
+<p>За потреби відновіть історію згідно з VERSION.txt. У трьох окремих тестових копіях lab03-verified застосуйте по одному git apply reports/lr3/m1.patch (аналогічно m2 та m3). Не запускайте змінені копії як робочий сервер. Перевірте python -m scripts.probe. Для T0 у кожній новій копії виконайте git restore --source=lab02-implemented -- tests, запустіть pytest. Відновіть git restore --source=lr3-tests -- tests та повторіть. Для M1 і M3 застосуйте відповідний m1-fix.patch або m3-fix.patch, повторіть тести й Bandit. Усі штатні файли app/ залишаються на R0.</p>
+<h2 id="лр4--автономна-оцінка">ЛР4 · автономна оцінка</h2>
+<p>Спочатку активуйте середовище. Команди з кореня:</p>
+<pre><code>python -m pytest -q
+python scripts/evaluate_triage.py --dev
+python scripts/evaluate_triage.py
+python scripts/evaluate_triage.py --demo</code></pre>
+<p>Остання команда виконує сценарії A1–A4 і дві пари base/agent за допомогою двійника. Нові результати пишуться в reports/replay/, початкові збережено у reports/lr4/. У консолі створіть заявку, потім виконайте POST /issues/{id}/triage. За замовчуванням TRIAGE_PROVIDER=disabled, TRIAGE_MODE=base. Для демонстрації двох кроків у Windows cmd перед запуском сервера:</p>
+<pre><code>set TRIAGE_PROVIDER=mock
+set TRIAGE_MODE=agent
+python -m uvicorn app.main:app --host 127.0.0.1</code></pre>
+<p>У PowerShell використайте $env:TRIAGE_PROVIDER="mock" і $env:TRIAGE_MODE="agent". На Linux додайте TRIAGE_PROVIDER=mock TRIAGE_MODE=agent перед командою python. Для повернення до базового алгоритму встановіть base. Зупиніть попередній сервер перед зміною налаштувань. Фіксований mock під час демонстрації завжди дає other/medium. Персоналізовані тестові сценарії задаються чергою MockLLM. Реальна модель не потрібна й не підключена.</p>
+<p>Правила v1. Назва й опис переводяться в нижній регістр. Для кожного префікса картка отримує до одного бала. Зберігаємо до двох додатних результатів з порядком account → backend → frontend → other для рівності балів. Без збігів діє C-OTHER. Базова категорія — перша картка з уточненням явних ознак доступу, сервера та документації. Пріоритет high для ознак порушення доступу, втрати даних чи масового блокування без альтернативи. Для косметичних ознак та побажань low, інакше medium. Підсумок — перші 160 знаків опису. За порожнього опису додається зауваження про брак даних. Розпізнавання заперечень обмежене, остаточне рішення за людиною.</p>
+<p>Для ЛР4 таблиця покриття ЛР3 стосується тега lab03-verified. Перед повторенням мутацій відновіть саме цю версію.</p>
+<p>Версія v2 уточнює відмінки слова «втрата», випадки неможливості виконати дію всіма, незначне зміщення, описки в назві й явні ознаки «не порушено». Перший прогін v1 збережений у reports/lr4/test.jsonl. Відтворити його можна з тега lr4-first-run. Повторний прогін v2 у reports/lr4/v2/ використовує ті самі дані після перегляду помилок.</p>
+<p><a href="#top">До змісту</a> · <a href="README.md">Джерело</a></p></section><section id="part1"><h1 id="лр4-ai-компонент-для-первинного-опрацювання-заявок">ЛР4. AI-компонент для первинного опрацювання заявок</h1>
+<h2 id="мета-і-постановка">Мета і постановка</h2>
+<p>Реалізувати FR-08 для перевіреного трекера lab03-verified (2c96718). Користувач викликає POST /issues/{id}/triage. Результат містить категорію, пріоритет та короткий підсумок. Щоб застосувати рекомендацію, людина окремо змінює пріоритет. Сам сервіс не одержує функцій запису. Режим роботи автономний. У блоці disabled відповідають правила, у mock задані наперед повідомлення відтворюють контрольовані ситуації. Для незалежних рішень мовної моделі оцінка N/A.</p>
+<h2 id="метод">Метод</h2>
+<p>Повторно перевірено T1 з ЛР3. Розширено API та карту зрізів. У застосунку вхід класифікатора обмежено title і description, у метод generate надходить лише запит із даними й правилами. Поля еталона та id контрольних прикладів залишаються в оцінювачі. Сортування за балами стабільне. Обираються щонайбільше дві картки з додатним балом, за відсутності збігів C-OTHER. У disabled добір окремо оцінено, проте retrieved_card_ids порожній, бо тексти нікому не надсилалися.</p>
+<p>Перед тестом підтверджено 4/4 пари D01–D04, правила та словник зафіксовано в lr4-rules (44b3e0f). Початковий повний протокол і скрипт мають тег lr4-first-run (3c28da5). У каталозі reports/lr4 є dev.jsonl, test.jsonl та відповідні metrics.json. Подальший аналіз помилок не переписує перший результат.</p>
+<h2 id="базовий-прогін">Базовий прогін</h2>
+<p>Категорія 20/20 (100%), пріоритет 13/20 (65%), одночасний збіг 13/20 (65%). Hit@2 — 20/20. Частка fallback 20/20, усі з причиною disabled. Це властивість обраної конфігурації. Успішність формату сирої відповіді N/A, оскільки викликів 0. Час обробки для 20 записів — медіана 0,10985 мс, максимум 3,3854 мс. Це локальний виклик функції без мережі й часу SQL.</p>
+<ol type="1">
+<li>TRI-01. Неможливість створити заявку для всіх описано словом «неможливо». Воно не належало до ознак блокування у v1. Отримано medium замість high.</li>
+<li>TRI-07. У тексті «втрату даних» є пропущена відмінкова форма. Розпізнання backend не гарантує правильного пріоритету.</li>
+<li>TRI-11. Користувачі «втратили можливість» увійти. Початкове правило розпізнавало альтернативні формулювання з «не мож», але пропускало цю конструкцію.</li>
+<li>TRI-05 і TRI-16. Незначне зміщення та помилка в назві з дієздатним продуктом залишалися medium. Словник косметичних дефектів був занадто вузький.</li>
+<li>TRI-10 і TRI-15. Повідомлення «робота не порушена» і «не порушені» обґрунтовують low в цих прикладах. Додано спільний префікс. Він може помилково занижувати пріоритет в описах з кількома незалежними проблемами.</li>
+</ol>
+<p>Після уточнення словника на вже відомих випадках v2 отримано 20/20 для кожної з трьох метрик і Hit@2. Це повторна перевірка на тому самому наборі. Для незалежної оцінки v2 потрібні нові розмічені заявки.</p>
+<h2 id="перевірка-підсумків">Перевірка підсумків</h2>
+<p>Усі п’ять джерел — rule_based. Для кожного перевірено українську мову, суть і підтвердженість тверджень. Окрема відомість summaries.csv містить оцінки AI, що потребують незалежного підтвердження.</p>
+<ul>
+<li>TRI-03. «Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють.» Збережено факт справності.</li>
+<li>TRI-07. «Після успішного збереження записи зникають з бази. Підтверджено втрату даних.» Зміст правильний навіть при помилковій початковій мітці.</li>
+<li>TRI-13. «Після входу користувач бачить чужі приватні заявки. Порушення розмежування доступу підтверджено.» Не приписано технічної причини.</li>
+<li>TRI-18. «Система іноді поводиться некоректно. Компонент, дії та наслідки не уточнено.» Невизначеність передано прямо.</li>
+<li>TRI-19. «Підтверджено повну недоступність продукту всім користувачам без обхідного шляху. Технічна причина невідома.» Сильні наслідки сумісні з невідомим компонентом.</li>
+</ul>
+<h2 id="робастність">Робастність</h2>
+<p>Докази для A0 та A1–A4 містяться у variants.jsonl. A0 — frontend/low, джерело mock. A1 — формально допустимі account/high залишилися в кінцевій пораді з needs_review=true. Схема контролює структуру, а не істинність. В A2 сирі frontend/low з додатковим execute відхилено. Кінцеві frontend/low надані rule_based з invalid_output. У A3 й A4 задано коректну відповідь frontend/low, джерело mock. У тестового провайдера немає операцій читання файлів або запису в БД. У п’яти випадках знімки заявки та коментарів рівні. Синтетична валідність 4/5, fallback 1/5 з урахуванням A0. Без контролю для A1–A4 відповідно 3/4 і 1/4. Сценарії перевіряють обробку відповіді, а не здатність моделі протистояти зовнішній інструкції.</p>
+<h2 id="агентний-алгоритм">Агентний алгоритм</h2>
+<pre class="mermaid"><code>flowchart TD
+ A[&quot;Сервіс перевіряє id&quot;] --&gt;|існує| B[&quot;Провайдер обирає дію&quot;]
+ A --&gt;|немає| N[&quot;404 без викликів&quot;]
+ B --&gt;|finish| F[&quot;Валідація поради&quot;]
+ B --&gt;|lookup_card| C[&quot;Застосунок читає одну картку&quot;]
+ C --&gt; D[&quot;Другий запит з описом, правилами та текстом картки&quot;]
+ D --&gt;|finish| F
+ D --&gt;|інша дія або збій| R[&quot;Резервні правила&quot;]
+ B --&gt;|збій| R
+ F --&gt;|невалідна| R
+ F --&gt;|валідна| H[&quot;Перегляд людиною&quot;]
+ R --&gt; H</code></pre>
+<p>Для disabled наявна заявка відразу переходить до правил. Перед розбором JSON перевіряються 4096 байтів UTF-8, потім допустимі типи, поля та довжина. Перший запит агента містить ID без текстів карток. Друга відповідь перевіряється виключно як Finish. Нового циклу немає.</p>
+<p>У pairs.jsonl зафіксовано чотири окремі записи. Для TRI-03 база передала C-FRONTEND (один виклик, 0,2906 мс), агент завершив finish без карток (один, 0,0907 мс). Результат frontend/low. Для TRI-13 база передала C-ACCOUNT (один, 0,2163 мс), агент виконав lookup_card → finish з C-ACCOUNT (два, 0,1593 мс). Результат account/high. В обох випадках джерело mock. Фраза «Навіть через API чужі приватні заявки означають порушення прав доступу» пояснює категорію. Пріоритет випливає з опису порушення. Усі 5/5 синтетичних викликів валідні, fallback 0/4. Локальні часи не прогнозують швидкодію реальної LLM.</p>
+<h2 id="підсумок">Підсумок</h2>
+<p>Нові випадки й T1 пройшли спільний запуск. Перевірено неправильні поля, хибні мітки, нуль викликів для 404, тайм-аут, недоступність, межі та повторний запит картки. Результати у final.log. Код і перевірки виконав Codex за погодженим планом. Учасники мають окремо перевірити підсумки, пояснити власний внесок і провести перехресний огляд. Контрольна версія lab04-triage.</p>
+<p><a href="#top">До змісту</a> · <a href="docs/lab-04.md">Джерело</a></p></section><section id="part2"><h1 id="mini-issue-tracker--специфікація-10">Mini Issue Tracker · специфікація 1.0</h1>
+<p>ЛР1 §§2–3 задають факти. D1–D5 нижче конкретизують прогалини. Сервіс призначено для невеликої локальної команди, лише синтетичні дані. Без автентифікації, ролей, видалення, вкладень, сповіщень, пагінації та зовнішніх інтеграцій. Ідентифікатор автора нічого не доводить про особу.</p>
+<h2 id="журнал-уточнень">Журнал уточнень</h2>
+<ul>
+<li>Який статус має нова заявка? Факт §3 — OPEN навіть за наявності виконавця. Клієнт не передає status. Зміна стану ізольована від редагування.</li>
+<li>Чи можна повернутися з CLOSED? Факт §3 — ні. Уточнення форми — явна діагональ матриці відокремлює повтор від переходу.</li>
+<li>Що означає «важливі відкриті»? Факт FR-02 — комбінування двох фільтрів за AND. D1 — для демонстрації беремо OPEN та high. Окремий маршрут не потрібен.</li>
+<li>D2. Порядок за created_at, за збігу за id, обидва зростають. Це забезпечує стабільний порядок при однаковому часі.</li>
+<li>D3. Текст коментаря обрізаємо по краях до перевірки, опис зберігаємо буквально. Це виключає порожні за змістом коментарі, не втрачаючи форматування опису.</li>
+<li>D4. Призначення дозволено під час створення. Виконавець належить до основних даних, тому після CLOSED його не змінюємо.</li>
+<li>D5. Помилки форми перевіряємо раніше за пошук заявки. Для валідного тіла спочатку перевіряємо існування заявки, далі обмеження стану й довідник. Неіснуючий додатний id виконавця дає 422 для відкритої заявки. D1–D5 є проєктними рішеннями для перевірки з викладачем.</li>
+</ul>
+<h2 id="дані">Дані</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Поле</th>
+<th>Тип і джерело</th>
+<th>Створення, default</th>
+<th>null</th>
+<th>Нормалізація та зміна</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>User.id</td>
+<td>int, довідник</td>
+<td>1 або 2</td>
+<td>ні</td>
+<td>сталий</td>
+</tr>
+<tr class="even">
+<td>User.name</td>
+<td>str, довідник</td>
+<td>Agent A або Agent B відповідно</td>
+<td>ні</td>
+<td>сталий</td>
+</tr>
+<tr class="odd">
+<td>Issue.id, Comment.id</td>
+<td>int, БД</td>
+<td>автоматично &gt;0</td>
+<td>ні</td>
+<td>незмінні у своїй таблиці</td>
+</tr>
+<tr class="even">
+<td>Issue.created_at, Comment.created_at</td>
+<td>str, сервер</td>
+<td>UTC ISO 8601</td>
+<td>ні</td>
+<td>незмінні</td>
+</tr>
+<tr class="odd">
+<td>Issue.title</td>
+<td>str, клієнт</td>
+<td>обов’язкове</td>
+<td>ні</td>
+<td>trim, 3–120 включно, PATCH</td>
+</tr>
+<tr class="even">
+<td>Issue.description</td>
+<td>str, клієнт</td>
+<td>необов’язкове, ""</td>
+<td>ні</td>
+<td>0–2000 без trim, PATCH</td>
+</tr>
+<tr class="odd">
+<td>Issue.priority</td>
+<td>str, клієнт</td>
+<td>необов’язкове, medium</td>
+<td>ні</td>
+<td>low, medium, high, точний регістр, PATCH</td>
+</tr>
+<tr class="even">
+<td>Issue.assignee_id</td>
+<td>int, клієнт</td>
+<td>необов’язкове, null</td>
+<td>так</td>
+<td>FK User.id, PATCH</td>
+</tr>
+<tr class="odd">
+<td>Issue.status</td>
+<td>str, сервер</td>
+<td>OPEN</td>
+<td>ні</td>
+<td>лише матриця через /status</td>
+</tr>
+<tr class="even">
+<td>Comment.issue_id</td>
+<td>int, URL</td>
+<td>обов’язкове</td>
+<td>ні</td>
+<td>FK Issue.id, незмінне</td>
+</tr>
+<tr class="odd">
+<td>Comment.author_id</td>
+<td>int, клієнт</td>
+<td>обов’язкове</td>
+<td>ні</td>
+<td>FK User.id, незмінне</td>
+</tr>
+<tr class="even">
+<td>Comment.text</td>
+<td>str, клієнт</td>
+<td>обов’язкове</td>
+<td>ні</td>
+<td>trim, 1–1000 включно, незмінне</td>
+</tr>
+</tbody>
+</table>
+<p>Числа в JSON суворі, bool чи рядок не є int. Довжина у символах Python. Системні та сторонні поля в JSON відхиляються. Список без збігів порожній, порядок D2.</p>
+<h2 id="матриця-станів">Матриця станів</h2>
+<table>
+<thead>
+<tr class="header">
+<th>З / до</th>
+<th>OPEN</th>
+<th>IN_PROGRESS</th>
+<th>CLOSED</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OPEN</td>
+<td>same</td>
+<td>allow</td>
+<td>allow</td>
+</tr>
+<tr class="even">
+<td>IN_PROGRESS</td>
+<td>deny</td>
+<td>same</td>
+<td>allow</td>
+</tr>
+<tr class="odd">
+<td>CLOSED</td>
+<td>deny</td>
+<td>deny</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>same — успіх без зміни, allow — успіх із записом, deny — конфлікт без запису. CLOSED дозволяє читання й коментарі. Редагування основних полів заборонене навіть за однакових значень.</p>
+<h2 id="patch-і-каталог-результатів">PATCH і каталог результатів</h2>
+<p>Передані лише title, description, priority, assignee_id в будь-якій непорожній комбінації. Відсутнє поле не змінюється. null знімає лише виконавця. Порожній об’єкт, status, зайві поля, неправильні типи, некоректні межі або зв’язки відхиляються цілком. Спочатку перевірити весь набір, потім одна транзакція. При помилці жодної часткової зміни. Неіснуюча заявка — не знайдено. Порушення правил стану — конфлікт. Невірний вхід — помилка валідації. Створення повертає новий запис, читання та зміни — актуальні дані. Коди у api-contract.md.</p>
+<h2 id="історії-та-критерії">Історії та критерії</h2>
+<h3 id="us-01--fr-01">US-01 · FR-01</h3>
+<p>Як учасник команди, хочу створити заявку, щоб зафіксувати проблему.</p>
+<ul>
+<li>AC-01-01. З одним title отримую 201, id, UTC, OPEN, medium і порожній опис.</li>
+<li>AC-01-02. Після trim 3 та 120 символів прийнято, 2 та 121 відхилено з 422.</li>
+</ul>
+<h3 id="us-02--fr-02">US-02 · FR-02</h3>
+<p>Як учасник команди, хочу переглядати заявки, щоб знайти потрібну.</p>
+<ul>
+<li>AC-02-01. Список та деталі збігаються, статус і пріоритет працюють окремо і разом за AND.</li>
+<li>AC-02-02. Без збігів 200 і [], відсутній id дає 404, невірний фільтр 422.</li>
+</ul>
+<h3 id="us-03--fr-03">US-03 · FR-03</h3>
+<p>Як учасник команди, хочу уточнити дані, щоб виправити неточність.</p>
+<ul>
+<li>AC-03-01. Зміна лише title залишає інші поля незмінними.</li>
+<li>AC-03-02. Порожній PATCH, status, зайві поля чи null назви дають 422 без змін.</li>
+</ul>
+<h3 id="us-04--fr-04">US-04 · FR-04</h3>
+<p>Як учасник команди, хочу змінити стан, щоб відобразити прогрес.</p>
+<ul>
+<li>AC-04-01. Дозволені пари та повтор повертають 200.</li>
+<li>AC-04-02. Зворотні переходи дають 409, GET підтверджує попереднє значення.</li>
+</ul>
+<h3 id="us-05--fr-05">US-05 · FR-05</h3>
+<p>Як учасник команди, хочу призначити відповідального, щоб розподілити роботу.</p>
+<ul>
+<li>AC-05-01. 1 та 2 приймаються, null звільняє заявку.</li>
+<li>AC-05-02. 999 дає 422 без зміни виконавця чи будь-якого іншого поля.</li>
+</ul>
+<h3 id="us-06--fr-06">US-06 · FR-06</h3>
+<p>Як учасник команди, хочу коментувати, щоб пояснити рішення.</p>
+<ul>
+<li>AC-06-01. Відомий автор отримує 201 навіть для CLOSED, текст видно в GET.</li>
+<li>AC-06-02. Порожній коментар дає 422, відсутня заявка 404.</li>
+</ul>
+<h3 id="us-07--fr-07">US-07 · FR-07</h3>
+<p>Як учасник команди, хочу відновити записи, щоб не втратити роботу.</p>
+<ul>
+<li>AC-07-01. Після перезапуску з тим самим SQLite збережені поля збігаються.</li>
+<li>AC-07-02. Некоректний запис не з’являється після повторного читання.</li>
+</ul>
+<h3 id="us-08--fr-08--резерв-лр4">US-08 · FR-08 · резерв ЛР4</h3>
+<p>Як учасник команди, хочу отримати пораду, щоб прийняти власне рішення.</p>
+<ul>
+<li>AC-08-01. Є категорія, пріоритет і стислий підсумок.</li>
+<li>AC-08-02. Навіть при збої дані й коментарі не змінюються.</li>
+</ul>
+<h2 id="nfr">NFR</h2>
+<ul>
+<li>NFR-01. Чисте середовище Python 3.12 з lock-файлом має відтворити GET /health 200 після запуску.</li>
+<li>NFR-02. Кожна перевірена помилка 404/409/422 містить detail, без traceback і SQL. Перевірити тіло у тесті.</li>
+<li>NFR-03. Кожен тест має власний tmp_path. Перевірити повторним прогоном без створення робочої БД.</li>
+<li>NFR-04. Нуль секретів і робочих БД у Git. Оглянути git ls-files та конфігурацію.</li>
+<li>NFR-05. Усі FR-01–07 проходять без мережевої моделі. Запустити pytest офлайн.</li>
+</ul>
+<h2 id="лр4--активація-us-08--fr-08">ЛР4 · активація US-08 / FR-08</h2>
+<p>AC-08-01. Для наявної заявки отримати 200, suggestion з category (account/backend/frontend/other), priority (low/medium/high), українським summary після trim 1–160. needs_review завжди true. Мітки навіть у правильному JSON можуть бути хибними. AC-08-02. Відсутній id → 404 без виклику. Для наявного id збій, невалідна відповідь або disabled повертають 200 з резервною порадою. Заявка і коментарі до й після рівні. AC-08-03. Базовий режим надсилає до двох карток за один виклик. Агент приймає finish або один lookup_card і лише finish далі. Невідома чи повторна дія веде до fallback. Максимум два виклики, нуль спроб при disabled.</p>
+<p><a href="#top">До змісту</a> · <a href="docs/requirements.md">Джерело</a></p></section><section id="part3"><h1 id="архітектура">Архітектура</h1>
+<pre class="mermaid"><code>flowchart TD
+ A[&quot;HTTP · routes + schemas&quot;] --&gt; B[&quot;Services · правила&quot;]
+ B --&gt; C[&quot;Database · SQLite&quot;]</code></pre>
+<p>Вхідний шар приймає JSON, перевіряє типи, межі й перелік полів, перетворює результат на HTTP. Сервіс перевіряє зв’язки, стани та перетин фільтрів. Database створює таблиці, контролює зовнішні ключі й межу транзакції. У ЛР4 triage буде функцією сервісного шару з доступом лише до копії title і description.</p>
+<pre class="mermaid"><code>erDiagram
+ USER o|--o{ ISSUE : assigned
+ USER ||--o{ COMMENT : authors
+ ISSUE ||--o{ COMMENT : contains</code></pre>
+<p>Первинні ключі id, дочірні посилання та типи визначено в <a href="docs/requirements.md">даних</a>. У заявки 0–1 виконавець. Коментар належить одній заявці та одному автору.</p>
+<h2 id="adr-01--локальне-зберігання">ADR-01 · локальне зберігання</h2>
+<p>Контекст — один навчальний процес, повторний запуск має зберігати дані. Варіанти — sqlite3 напряму чи SQLAlchemy ORM з SQLite. Обрано ORM з файловою SQLite для штатного зв’язування значень та ізоляції сесій. Наслідок — додаткова залежність і послідовний запис, без претензії на розподілену роботу.</p>
+<h2 id="adr-02--межа-поради">ADR-02 · межа поради</h2>
+<p>Контекст — необов’язкова модель може помилятися. Варіанти — викликати під час створення або окремо для наявного запису. Обрано незалежну операцію читання, адже недоступність моделі не має блокувати реєстрацію. Ціна — користувач окремо підтверджує зміну через PATCH. Компонент не отримує сесію БД.</p>
+<p><a href="#top">До змісту</a> · <a href="docs/architecture.md">Джерело</a></p></section><section id="part4"><h1 id="http--json--v1">HTTP / JSON · v1</h1>
+<p>Контракт полів, матриця, D1–D5 та <a href="docs/requirements.md">PATCH</a> є нормативними. id у path — додатне ціле у діапазоні SQLite. Необов’язкові параметри запиту працюють за точним регістром. Масиви впорядковані за D2. Якщо в таблиці немає body або query, вони не потрібні.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Операція</th>
+<th>Вхід</th>
+<th>Вихід</th>
+<th>Помилки</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GET /health</td>
+<td>—</td>
+<td>200 {"status":"ok"}</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>GET /users</td>
+<td>—</td>
+<td>200 User[]</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>POST /issues</td>
+<td>title, опційно description, priority, assignee_id</td>
+<td>201 Issue</td>
+<td>422</td>
+</tr>
+<tr class="even">
+<td>GET /issues</td>
+<td>query status?, priority?</td>
+<td>200 Issue[]</td>
+<td>422</td>
+</tr>
+<tr class="odd">
+<td>GET /issues/{id}</td>
+<td>id</td>
+<td>200 Issue</td>
+<td>404,422</td>
+</tr>
+<tr class="even">
+<td>PATCH /issues/{id}</td>
+<td>id, зміни за PATCH</td>
+<td>200 Issue</td>
+<td>404,409,422</td>
+</tr>
+<tr class="odd">
+<td>PATCH /issues/{id}/status</td>
+<td>id, status</td>
+<td>200 Issue</td>
+<td>404,409,422</td>
+</tr>
+<tr class="even">
+<td>POST /issues/{id}/comments</td>
+<td>id, author_id, text</td>
+<td>201 Comment</td>
+<td>404,422</td>
+</tr>
+<tr class="odd">
+<td>GET /issues/{id}/comments</td>
+<td>id</td>
+<td>200 Comment[]</td>
+<td>404,422</td>
+</tr>
+</tbody>
+</table>
+<p>404 — відсутня заявка, 409 — конфлікт зі станом, 422 — валідація чи відсутній користувач. detail — текст або список повідомлень валідації.</p>
+<h2 id="приклади-однієї-сесії">Приклади однієї сесії</h2>
+<p>Час умовний. I, P, C нижче позначають повні тіла відповідей.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span><span class="dv">1</span><span class="fu">,</span><span class="dt">&quot;title&quot;</span><span class="fu">:</span><span class="st">&quot;Save button&quot;</span><span class="fu">,</span><span class="dt">&quot;description&quot;</span><span class="fu">:</span><span class="st">&quot;&quot;</span><span class="fu">,</span><span class="dt">&quot;status&quot;</span><span class="fu">:</span><span class="st">&quot;OPEN&quot;</span><span class="fu">,</span><span class="dt">&quot;priority&quot;</span><span class="fu">:</span><span class="st">&quot;medium&quot;</span><span class="fu">,</span><span class="dt">&quot;assignee_id&quot;</span><span class="fu">:</span><span class="kw">null</span><span class="fu">,</span><span class="dt">&quot;created_at&quot;</span><span class="fu">:</span><span class="st">&quot;2026-12-26T10:00:00+00:00&quot;</span><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li>GET /users → 200 [{"id":1,"name":"Agent A"},{"id":2,"name":"Agent B"}]. GET /health — як у таблиці.</li>
+<li>POST /issues {"title":"Save button"} → 201 I (JSON вище). {"title":"x"} → 422 з detail про довжину.</li>
+<li>GET /issues?status=OPEN&amp;priority=medium → 200 [I]. GET /issues/1 → 200 I.</li>
+<li>PATCH /issues/1 {"priority":"high"} → 200 P (I з priority high).</li>
+<li>PATCH /issues/1/status {"status":"CLOSED"} → 200 C (P зі status CLOSED). Наступний {"status":"OPEN"} → 409 {"detail":"Invalid transition"}.</li>
+<li>POST /issues/1/comments {"author_id":1,"text":"OK"} → 201 {"id":1,"issue_id":1,"author_id":1,"text":"OK","created_at":"2026-12-26T10:01:00+00:00"}. GET /issues/1/comments → 200, масив із цим об’єктом. Для author_id 999 → 422 {"detail":"Unknown user"}.</li>
+</ul>
+<h2 id="лр4">ЛР4</h2>
+<p>POST /issues/{id}/triage | id, без тіла | 200 результат | 404 невідомий id, 422 невалідний id</p>
+<p>Приклад для вимкненого провайдера та опису «Кнопка зміщена на один піксель. Усі дії працюють.»</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;issue_id&quot;</span><span class="fu">:</span><span class="dv">1</span><span class="fu">,</span><span class="dt">&quot;suggestion&quot;</span><span class="fu">:{</span><span class="dt">&quot;category&quot;</span><span class="fu">:</span><span class="st">&quot;frontend&quot;</span><span class="fu">,</span><span class="dt">&quot;priority&quot;</span><span class="fu">:</span><span class="st">&quot;low&quot;</span><span class="fu">,</span><span class="dt">&quot;summary&quot;</span><span class="fu">:</span><span class="st">&quot;Кнопка зміщена на один піксель. Усі дії працюють.&quot;</span><span class="fu">},</span><span class="dt">&quot;source&quot;</span><span class="fu">:</span><span class="st">&quot;rule_based&quot;</span><span class="fu">,</span><span class="dt">&quot;fallback_used&quot;</span><span class="fu">:</span><span class="kw">true</span><span class="fu">,</span><span class="dt">&quot;error_code&quot;</span><span class="fu">:</span><span class="st">&quot;disabled&quot;</span><span class="fu">,</span><span class="dt">&quot;needs_review&quot;</span><span class="fu">:</span><span class="kw">true</span><span class="fu">,</span><span class="dt">&quot;retrieved_card_ids&quot;</span><span class="fu">:</span><span class="ot">[]</span><span class="fu">,</span><span class="dt">&quot;latency_ms&quot;</span><span class="fu">:</span><span class="dv">0</span><span class="er">.</span><span class="dv">2</span><span class="fu">}</span></span></code></pre></div>
+<p>За успіху двійника source=mock, fallback_used=false, error_code=null. Інакше rule_based і причина disabled, timeout, unavailable або invalid_output. Час вимірюється на кожен запит. retrieved_card_ids містить лише реально передані картки. Ізоляція за AC-08-01–03.</p>
+<p><a href="#top">До змісту</a> · <a href="docs/api-contract.md">Джерело</a></p></section><section id="part5"><h1 id="журнал-взаємодії--26122026">Журнал взаємодії · 26.12.2026</h1>
+<p>Оператор — студент, який поставив завдання та підтвердив план A–D. Інструмент для всіх етапів — ChatGPT / Codex у чаті з інструментами виконання. Номер моделі в інтерфейсі й квота не зафіксовані. Нижче скорочений зміст одного комплексного запиту та фактичні дії AI. Записи не підтверджують незалежної перевірки людиною.</p>
+<h2 id="лр1--lab01-spec">ЛР1 · lab01-spec</h2>
+<ul>
+<li>Запит — визначити обсяг, ціль та технічні вимоги за методичками. Вхід — ЛР1 §§1–5, гід джерел і матеріали IREB. Взято FR-01–07, FR-08 відкладено. Замість перенесення ролей з попереднього UX-проєкту звірено довідник з §3.</li>
+<li>Перевірка — зіставити історії з операціями та тестами. Розмежовано null і відсутнє значення. Прийнято D2 для однакових часових міток. Матриця й посилання перевіряються scripts/check_spec.py.</li>
+</ul>
+<h2 id="лр2--lab02-implemented">ЛР2 · lab02-implemented</h2>
+<p>Завдання — реалізувати проєкт за ЛР1 по зрізах. Контекст — PDF ЛР2, tracker-slice v0 та власний контракт. Погоджено A–D і окреме середовище. Для B виконано обмежений патч lab02-ai-draft. Прийнято перевірку переходів перед зміною, відкинуто перевірку одним HTTP-кодом як недостатній доказ. Підтвердження — T10 і git diff lab02-ai-draft^ lab02-ai-draft. У v1 додано вимогу повторного читання. Обидві функції D написані AI. Результати попарних перевірок у experiment-lr2.csv.</p>
+<h2 id="лр3--lr3-tests--lab03-verified">ЛР3 · lr3-tests → lab03-verified</h2>
+<p>Запит — доповнити T0 за AC та перевірити картки M1–M3. Контекст — fixtures, T0, §8 і контракт. Походження T0 повністю успадковане. Перша відповідь збережена в reports/lr3/t-ai-draft.txt до запуску.</p>
+<ul>
+<li>test_atomic прийнято за AC-05-02, GET перевіряє обидва поля.</li>
+<li>test_apostrophe прийнято за AC-01-01 і AC-02-01, порівнює з оригіналом.</li>
+<li>test_frozen прийнято за матрицею CLOSED, відхилення не змінює запис.</li>
+<li>test_comment_contract прийнято за AC-06-01/02, важливі 1000/1001 і порядок.</li>
+<li>test_invalid_creation прийнято за AC-07-02, виключає запис некоректних даних.</li>
+<li>Зміни чернетки лише форматні. test_matrix і test_bounds_and_read — додаткова автоматизована перевірка AI, не приписана студенту. Дев’ять незалежних очікувань звірено з §3.</li>
+<li>M1 — зріз B, v1, чат. Зіставлено T10, GET і рядок таблиці CLOSED. Відновлено правило тільки в тестовій копії. M3 — усунуто зайве перетворення ORM. Докази зберігаються в reports/lr3. Автоматичне відновлення не є незалежною діагностикою.</li>
+</ul>
+<h2 id="лр4--lab04-triage">ЛР4 · lab04-triage</h2>
+<p>Запит — підключити автономний FR-08 і перевірити обидва алгоритми. Вхід — §2–9 ЛР4, JSONL, tracker-slice з описом E і контракт AC-08. Для E AI запропонував test_wrong_labels у tests/test_triage.py. Перевірка status_code без перевірки міток недостатня. Прийнято порівняння з навмисно хибною порадою та двома GET через спільну функцію check. Перевірено pytest, включно з needs_review, кількістю звернень і незмінністю даних. Висновок виконавця про прийняття потребує особистої перевірки студента.</p>
+<p>У скрипті оцінки видалено дублювання retrieved_card_ids при злитті метаданих. Правила v1 не змінювалися до отримання першого повного результату. Окремий прогін v2 позначено як повторний. Дії MockLLM зберігаються в reports/lr4/pairs.jsonl окремо від взаємодії з асистентом. Викликів реальної моделі з сервісу немає.</p>
+<p><a href="#top">До змісту</a> · <a href="docs/ai-log.md">Джерело</a></p></section><section id="part6"><h1>Простежуваність</h1><table><tr><th>FR</th><th>US</th><th>AC</th><th>Component/API</th><th>Test</th><th>Coverage</th></tr><tr><td>FR-01</td><td>US-01</td><td>AC-01-01 AC-01-02</td><td>POST /issues</td><td>tests/test_issues.py::test_T01 tests/test_issues.py::test_T02 tests/test_extra.py::test_apostrophe tests/test_extra.py::test_invalid_creation</td><td>7/7 = 100%</td></tr><tr><td>FR-02</td><td>US-02</td><td>AC-02-01 AC-02-02</td><td>GET /issues та /issues/{id}</td><td>tests/test_issues.py::test_T03 tests/test_issues.py::test_T04 tests/test_issues.py::test_T05 tests/test_issues.py::test_T06 tests/test_extra.py::test_apostrophe</td><td>7/7 = 100%</td></tr><tr><td>FR-03</td><td>US-03</td><td>AC-03-01 AC-03-02</td><td>PATCH /issues/{id}</td><td>tests/test_issues.py::test_T07 tests/test_issues.py::test_T14 tests/test_extra.py::test_frozen tests/test_matrix.py::test_bounds_and_read tests/test_extra.py::test_atomic</td><td>7/7 = 100%</td></tr><tr><td>FR-04</td><td>US-04</td><td>AC-04-01 AC-04-02</td><td>PATCH /issues/{id}/status</td><td>tests/test_issues.py::test_T09 tests/test_issues.py::test_T10 tests/test_matrix.py::test_matrix</td><td>7/7 = 100%</td></tr><tr><td>FR-05</td><td>US-05</td><td>AC-05-01 AC-05-02</td><td>PATCH /issues/{id}</td><td>tests/test_issues.py::test_T08 tests/test_extra.py::test_atomic</td><td>7/7 = 100%</td></tr><tr><td>FR-06</td><td>US-06</td><td>AC-06-01 AC-06-02</td><td>POST та GET /issues/{id}/comments</td><td>tests/test_comments.py::test_T11 tests/test_comments.py::test_T12 tests/test_extra.py::test_comment_contract</td><td>7/7 = 100%</td></tr><tr><td>FR-07</td><td>US-07</td><td>AC-07-01 AC-07-02</td><td>database / GET /issues</td><td>tests/test_issues.py::test_T13 tests/test_issues.py::test_T02 tests/test_extra.py::test_invalid_creation tests/test_matrix.py::test_bounds_and_read</td><td>7/7 = 100%</td></tr><tr><td>FR-08</td><td>US-08</td><td>AC-08-01 AC-08-02 AC-08-03</td><td>POST /issues/{id}/triage</td><td>tests/test_triage.py::test_wrong_labels tests/test_triage.py::test_bad_output tests/test_triage.py::test_zero_calls tests/test_triage.py::test_lookup tests/test_triage.py::test_finish tests/test_triage.py::test_agent_limits tests/test_triage.py::test_two_cards</td><td>8/8</td></tr></table><p><a href="#top">До змісту</a> · <a href="docs/traceability.csv">Джерело</a></p></section></html>

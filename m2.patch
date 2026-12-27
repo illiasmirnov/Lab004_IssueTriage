@@ -1,0 +1,13 @@
+--- a/app/services.py
++++ b/app/services.py
+@@ -60,6 +60,10 @@
+     if issue.status == "CLOSED":
+         raise Problem(409, "Closed issue")
+     changes = body.model_dump(exclude_unset=True)
++    if "priority" in changes and changes.get("assignee_id") not in (None,1,2):
++        issue.priority = changes["priority"]
++        db.commit()
++        raise Problem(422, "Unknown user")
+     ensure_user(db, changes.get("assignee_id"))
+     for key, value in changes.items():
+         setattr(issue, key, value)

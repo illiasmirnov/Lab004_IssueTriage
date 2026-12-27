@@ -1,0 +1,22 @@
+...F......................................                               [100%]
+=================================== FAILURES ===================================
+_______________________________ test_apostrophe ________________________________
+
+client = <starlette.testclient.TestClient object at 0x7f7115e71cd0>
+
+    def test_apostrophe(client):
+        for title in ["Save button", "O'Brien"]:
+            result = client.post("/issues", json={"title": title})
+            assert result.status_code == 201
+            stored = client.get("/issues/" + str(result.json()["id"])).json()["title"]
+>           assert stored == title
+E           assert "O''Brien" == "O'Brien"
+E             
+E             - O'Brien
+E             + O''Brien
+E             ?  +
+
+tests/test_extra.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_extra.py::test_apostrophe - assert "O''Brien" == "O'Brien"
+1 failed, 41 passed, 1 warning in 3.07s

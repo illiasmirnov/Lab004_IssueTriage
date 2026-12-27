@@ -1,0 +1,9 @@
+FR,US,AC,Component/API,Test,Coverage
+FR-01,US-01,AC-01-01 AC-01-02,POST /issues,tests/test_issues.py::test_T01 tests/test_issues.py::test_T02 tests/test_extra.py::test_apostrophe tests/test_extra.py::test_invalid_creation,7/7 = 100%
+FR-02,US-02,AC-02-01 AC-02-02,GET /issues та /issues/{id},tests/test_issues.py::test_T03 tests/test_issues.py::test_T04 tests/test_issues.py::test_T05 tests/test_issues.py::test_T06 tests/test_extra.py::test_apostrophe,7/7 = 100%
+FR-03,US-03,AC-03-01 AC-03-02,PATCH /issues/{id},tests/test_issues.py::test_T07 tests/test_issues.py::test_T14 tests/test_extra.py::test_frozen tests/test_matrix.py::test_bounds_and_read tests/test_extra.py::test_atomic,7/7 = 100%
+FR-04,US-04,AC-04-01 AC-04-02,PATCH /issues/{id}/status,tests/test_issues.py::test_T09 tests/test_issues.py::test_T10 tests/test_matrix.py::test_matrix,7/7 = 100%
+FR-05,US-05,AC-05-01 AC-05-02,PATCH /issues/{id},tests/test_issues.py::test_T08 tests/test_extra.py::test_atomic,7/7 = 100%
+FR-06,US-06,AC-06-01 AC-06-02,POST та GET /issues/{id}/comments,tests/test_comments.py::test_T11 tests/test_comments.py::test_T12 tests/test_extra.py::test_comment_contract,7/7 = 100%
+FR-07,US-07,AC-07-01 AC-07-02,database / GET /issues,tests/test_issues.py::test_T13 tests/test_issues.py::test_T02 tests/test_extra.py::test_invalid_creation tests/test_matrix.py::test_bounds_and_read,7/7 = 100%
+FR-08,US-08,AC-08-01 AC-08-02 AC-08-03,POST /issues/{id}/triage,tests/test_triage.py::test_wrong_labels tests/test_triage.py::test_bad_output tests/test_triage.py::test_zero_calls tests/test_triage.py::test_lookup tests/test_triage.py::test_finish tests/test_triage.py::test_agent_limits tests/test_triage.py::test_two_cards,8/8
